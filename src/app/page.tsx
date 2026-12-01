@@ -7,7 +7,7 @@ import {
   buildPhotographyCatalogue,
   type PhotographySeriesSlug,
 } from "@/lib/photography-final-taxonomy";
-import { PHOTOGRAPHY_DISPLAY } from "@/lib/photography-display";
+import { PHOTOGRAPHY_DISPLAY, selectPhotographyDisplay } from "@/lib/photography-display";
 import { CAPCUT_OPERATIONS, GENERAL_CREATOR_PERFORMANCE } from "@/lib/performance-data";
 import styles from "./home.module.css";
 import refine from "./home-refinement.module.css";
@@ -37,7 +37,7 @@ const HOME_ARCHIVE = buildPhotographyCatalogue(
 function selectedProjectCover(slug: PhotographySeriesSlug) {
   const photos = HOME_ARCHIVE.filter((photo) => photo.seriesSlug === slug);
   const preference = PHOTOGRAPHY_DISPLAY[slug];
-  const photo = (preference?.cover ? photos[preference.cover - 1] : undefined) ?? photos[0];
+  const { cover: photo } = selectPhotographyDisplay(photos, preference);
   return photo ? { ...photo, position: preference?.coverPosition } : undefined;
 }
 

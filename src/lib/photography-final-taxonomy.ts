@@ -1,3 +1,4 @@
+import { PHOTOGRAPHY_IMPORTS } from "@/lib/photography-import-data";
 import type { ArchivePhoto } from "@/lib/portfolio-archive";
 import {
   buildPhotographyCatalogue as buildMetadataCatalogue,
@@ -101,7 +102,7 @@ const FINAL_SERIES: PhotographySeriesDefinition[] = [
   },
 ];
 
-export const PHOTOGRAPHY_SERIES = [...NORMALISED_SERIES, ...FINAL_SERIES].sort(
+export const PHOTOGRAPHY_SERIES = [...NORMALISED_SERIES, ...FINAL_SERIES, ...PHOTOGRAPHY_IMPORTS.projects].sort(
   (a, b) => b.sortDate.localeCompare(a.sortDate),
 );
 
@@ -176,7 +177,10 @@ export function buildPhotographyCatalogue(photos: ArchivePhoto[]): CataloguePhot
     };
   });
 
+  const importedById = new Map(PHOTOGRAPHY_IMPORTS.photos.map((photo) => [photo.id, photo]));
   return prelim.map(({ photo, seriesSlug }) => {
+    const imported = importedById.get(photo.id);
+    if (imported) seriesSlug = imported.project;
     const seriesTitle = SERIES_TITLES.get(seriesSlug) ?? photo.seriesTitle;
     const sequence = (finalSequenceBySeries.get(seriesSlug) ?? 0) + 1;
     finalSequenceBySeries.set(seriesSlug, sequence);
@@ -188,8 +192,8 @@ export function buildPhotographyCatalogue(photos: ArchivePhoto[]): CataloguePhot
       ...photo,
       seriesSlug,
       seriesTitle,
-      styles,
-      title: `${seriesTitle} / ${String(sequence).padStart(3, "0")}`,
+      styles: imported?.styles ?? styles,
+      title: imported?.title ?? `${seriesTitle} / ${String(sequence).padStart(3, "0")}`,
     };
   });
 }

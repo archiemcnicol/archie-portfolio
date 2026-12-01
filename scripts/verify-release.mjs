@@ -32,7 +32,7 @@ const assert = (condition, message) => {
   if (!condition) failures.push(message);
 };
 
-const publicCampaignIds = ["superdry-2024", "nike", "all-points-east-2026", "jean-paul-gaultier-le-male-2025", "moschino-toy", "puma-suede-2026", "boss-bottled-beyond"];
+const publicCampaignIds = ["superdry-2024", "nike", "all-points-east-2026", "jean-paul-gaultier-le-male-2025", "moschino-toy", "puma-suede-2026", "boss-bottled-beyond", "beach-please-2026"];
 for (const id of publicCampaignIds) assert(brandWork.includes(`id: "${id}"`), `public campaign is missing: ${id}`);
 
 assert(/analytics:\s*\{ views: "22\.5K", likes: "1,077" \}/.test(brandWork), "Nike performance baseline has changed unexpectedly");
@@ -75,7 +75,7 @@ const archiveBrandOrder = [...archiveData.matchAll(/\n  \{\n    brand: "([^"]+)"
 // Brands newest first, based on latest documented campaign activity.
 // Videos within multi-video campaigns stay oldest-to-newest.
 const expectedArchiveOrder = [
-  "Afrikana", "BOSS", "Whatnot", "PUMA", "All Points East", "Nike",
+  "Afrikana", "BOSS", "Whatnot", "PUMA", "All Points East", "Beach, Please!", "Nike",
   "KORA Works", "Jean Paul Gaultier", "TILT",
   "DAVIDOFF", "Moschino", "The Supermade", "Inflation", "Domno Vintage",
   "Lyle & Scott", "KiLLOWEN", "Snoop", "WINTR", "Firmoo",
@@ -108,8 +108,9 @@ const selectedCampaignData = brandWork.slice(
 const selectedCampaignOrder = [...selectedCampaignData.matchAll(/\n  \{\n    id: "([^"]+)"/g)].map((match) => match[1]);
 assert(selectedCampaignOrder.length === publicCampaignIds.length &&
   publicCampaignIds.every((id, index) => selectedCampaignOrder[index] === id),
-  "Selected creative work must be ranked by featured TikTok views, with likes breaking equal-view ties");
-assert(creatorPage.includes("ordered by its recorded TikTok views"), "Featured campaign performance ordering must be clearly disclosed");
+  "Measured campaigns retain reviewed performance order; the documented Beach Please campaign remains included without invented metrics");
+assert(creatorPage.includes("with recorded TikTok performance where available"), "Featured campaigns must distinguish recorded performance from unavailable metrics");
+assert(brandWork.includes('period: "January–April 2026"'), "Owner-reviewed Beach Please campaign dates must be preserved");
 // Featured view ranking (Superdry 28.6K; Nike 22.5K; APE 16.6K;
 // JPG and Moschino 2.8K, tied by likes; PUMA 2,240; BOSS 1.8K).
 const performanceRanking = [
@@ -159,7 +160,7 @@ assert(!archiveData.includes('brand: "Moschino Toy Boy 2"'), "Unverified Novembe
 assert(archiveData.includes('brand: "Moschino"') && archiveData.includes("video/7519140859351174422"), "Original verified Moschino campaign must remain");
 
 const logoSources = [...brandWork.matchAll(/logoSrc:\s*"([^"]+)"/g)].map((match) => match[1]);
-assert(logoSources.length === publicCampaignIds.length - 3, "JPG, PUMA and All Points East use existing non-hosted text wordmarks; original logos must be preserved");
+assert(logoSources.length === publicCampaignIds.length - 4, "JPG, PUMA, All Points East and Beach Please use existing non-hosted text wordmarks; original logos must be preserved");
 assert(creatorPage.includes("styles.logoWordmark"), "Selected work text wordmarks need a verified non-hosted fallback");
 // Restore the previously approved optical sizes for five logos, changing
 // only the geometry of BOSS and Nike, which have different mark proportions.
@@ -202,8 +203,14 @@ const whatnotSelectionLinks = new Set([
   "https://vm.tiktok.com/ZGdCr52WA/",
   "https://vm.tiktok.com/ZGdCQoba8/",
 ]);
+const beachPleaseLinks = new Set([
+  "https://vm.tiktok.com/ZN89Mw1fC/", "https://vm.tiktok.com/ZN89rLDBB/",
+  "https://vm.tiktok.com/ZN89rYTUX/", "https://vm.tiktok.com/ZN89rSNew/",
+  "https://vm.tiktok.com/ZN89MoqVD/",
+]);
+const acceptedShortLinks = new Set([...whatnotSelectionLinks, ...beachPleaseLinks]);
 const shortLinks = [...brandWork.matchAll(/href:\s*"(https:\/\/vm\.tiktok\.com\/[^"]+)"/g)].map((match) => match[1]);
-assert(shortLinks.length === whatnotSelectionLinks.size && shortLinks.every((url) => whatnotSelectionLinks.has(url)), "Unexpected or missing TikTok short links in brand-work data");
+assert(shortLinks.length === acceptedShortLinks.size && shortLinks.every((url) => acceptedShortLinks.has(url)), "Unexpected or missing TikTok short links in brand-work data");
 
 const featuredBossStart = selectedCampaignData.indexOf('id: "boss-bottled-beyond"');
 const featuredBossEnd = selectedCampaignData.indexOf("\n  },", featuredBossStart);
@@ -320,7 +327,16 @@ assert(nestedPublicRoutes.length === 0, "nested affiliate route leaked into PUBL
 
 const excludedNames = new Set(["IMG_2473.jpg", "IMG_2469.jpg", "Screenshot_20200502-010759_Instagram-Enhanced.jpg"]);
 const archiveRecords = [...portfolioArchive.matchAll(/\{\s*"id":\s*"([^"]+)",\s*"src":\s*"([^"]+)",\s*"width":\s*(\d+),\s*"height":\s*(\d+),\s*"originalName":\s*"([^"]+)"\s*\}/g)].map((match) => ({ id: match[1], src: match[2], originalName: match[5] }));
-const publicRecords = archiveRecords.filter((record) => !excludedNames.has(record.originalName));
+const legacyPublicRecords = archiveRecords.filter((record) => !excludedNames.has(record.originalName));
+const importedIndex = JSON.parse(read("src/lib/photography-imports.json"));
+const importedRecords = importedIndex.photos;
+const approvedPhotoFields = new Set(["id", "src", "width", "height", "project", "title", "styles"]);
+for (const record of importedRecords) {
+  assert(Object.keys(record).every((field) => approvedPhotoFields.has(field)), "private source metadata entered the public import index");
+}
+const importedById = new Map(importedRecords.map((record) => [record.id, record]));
+const publicRecords = [...legacyPublicRecords.map((record) => importedById.get(record.id) ?? record),
+  ...importedRecords.filter((record) => !legacyPublicRecords.some((legacy) => legacy.id === record.id))];
 assert(publicRecords.length > 500, `photography archive looks unexpectedly small: ${publicRecords.length}`);
 
 const catalogueType = photographySeries.match(/export type CataloguePhoto = ([\s\S]*?)\n};/)?.[0] ?? "";

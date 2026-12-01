@@ -11,10 +11,12 @@
     "verify:public": "node scripts/verify-public-surface.mjs",
     "verify:accessibility": "node scripts/verify-accessibility.mjs",
     "verify:release": "node scripts/verify-release.mjs",
-    "verify": "npm run verify:security && npm run verify:public && npm run build && npm run typecheck && npm run verify:accessibility && npm run verify:release"
+    "verify": "npm run verify:security && npm run verify:public && npm run verify:photography && npm run build && npm run typecheck && npm run verify:accessibility && npm run verify:release",
+    "verify:photography": "node --experimental-strip-types --test test/photography-display.test.mjs test/photography-importer.test.mjs",
+    "photos:import": "node --experimental-strip-types scripts/import-photography.mjs"
   },
   "dependencies": {
-    "next": "16.4.3",
+    "next": "16.4.6",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
@@ -22,6 +24,7 @@
     "@types/node": "26.4.0",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.5",
+    "sharp": "0.35.5",
     "typescript": "7.0.2"
   },
   "engines": {

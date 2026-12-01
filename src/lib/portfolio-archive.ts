@@ -1,3 +1,5 @@
+import { PHOTOGRAPHY_IMPORTS } from "@/lib/photography-import-data";
+
 export type ArchivePhoto = {
   id: string;
   src: string;
@@ -7,7 +9,7 @@ export type ArchivePhoto = {
 };
 
 // Generated from My Website Portfolio Photos in Google Drive.
-export const PORTFOLIO_ARCHIVE_PHOTOS: ArchivePhoto[] = [
+const LEGACY_ARCHIVE_PHOTOS: ArchivePhoto[] = [
   {
     "id": "1brvBeAr_V3HreAuopD87U6K0hxffR63F",
     "src": "https://cdn.jsdelivr.net/gh/archiemcnicol/archie-portfolio@main/public/portfolio/archive/1brvBeAr_V3HreAuopD87U6K0hxffR63F.webp",
@@ -4341,4 +4343,18 @@ export const PORTFOLIO_ARCHIVE_PHOTOS: ArchivePhoto[] = [
     "height": 1800,
     "originalName": "DJI_20250831185228_0055_D.jpg"
   }
+];
+
+
+const IMPORTED_BY_ID = new Map(PHOTOGRAPHY_IMPORTS.photos.map((photo) => [photo.id, photo]));
+const LEGACY_IDS = new Set(LEGACY_ARCHIVE_PHOTOS.map((photo) => photo.id));
+export const PORTFOLIO_ARCHIVE_PHOTOS: ArchivePhoto[] = [
+  ...LEGACY_ARCHIVE_PHOTOS.map((photo) => {
+    const updated = IMPORTED_BY_ID.get(photo.id);
+    return updated ? { ...photo, src: updated.src, width: updated.width, height: updated.height } : photo;
+  }),
+  ...PHOTOGRAPHY_IMPORTS.photos.filter((photo) => !LEGACY_IDS.has(photo.id)).map((photo) => ({
+    id: photo.id, src: photo.src, width: photo.width, height: photo.height,
+    originalName: `${photo.id}.webp`, // opaque ID, never a private source filename
+  })),
 ];
