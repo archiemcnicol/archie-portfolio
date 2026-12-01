@@ -270,7 +270,7 @@ export const PUBLIC_CAMPAIGNS: PublicCampaign[] = [
     id: "beach-please-2026",
     brand: "Beach, Please!",
     campaign: "International festival campaign",
-    period: "2026",
+    period: "January–April 2026",
     format: "Brand-scripted UGC · five TikToks",
     summary:
       "Presenter-led festival promotion for international audiences. Archie filmed direct-to-camera content from brand-supplied scripts, with editing handled by the Beach, Please! creative team and the finished videos published on his own TikTok account.",
@@ -418,7 +418,7 @@ export const PARTNERSHIP_ROSTER: PartnershipExperience[] = [
   {
     brand: "Beach, Please!",
     detail: "International festival promotion · five presenter-led TikTok videos · brand-supplied scripts and brand-side editing; filmed and published by Archie.",
-    period: "2026",
+    period: "Jan–Apr 2026",
     brandUrl: "https://beach-please.ro/",
     links: BEACH_PLEASE_LINKS,
   },
