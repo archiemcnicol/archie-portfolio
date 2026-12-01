@@ -59,6 +59,14 @@ export type SelectedPerformance = {
   partnerUrl?: string;
 };
 
+const BEACH_PLEASE_LINKS: PublicCampaignLink[] = [
+  { label: "TikTok 1", href: "https://vm.tiktok.com/ZN89Mw1fC/", platform: "TikTok" },
+  { label: "TikTok 2", href: "https://vm.tiktok.com/ZN89rLDBB/", platform: "TikTok" },
+  { label: "TikTok 3", href: "https://vm.tiktok.com/ZN89rYTUX/", platform: "TikTok" },
+  { label: "TikTok 4", href: "https://vm.tiktok.com/ZN89rSNew/", platform: "TikTok" },
+  { label: "TikTok 5", href: "https://vm.tiktok.com/ZN89MoqVD/", platform: "TikTok" },
+];
+
 export const PUBLIC_CAMPAIGNS: PublicCampaign[] = [
   {
     id: "superdry-2024",
@@ -258,6 +266,19 @@ export const PUBLIC_CAMPAIGNS: PublicCampaign[] = [
       { label: "Instagram Reel · 30 Oct 2026", href: "https://www.instagram.com/reel/DfIDW5bsc3u/", platform: "Instagram", analytics: { views: "2,925", likes: "12" } },
     ],
   },
+  {
+    id: "beach-please-2026",
+    brand: "Beach, Please!",
+    campaign: "International festival campaign",
+    period: "2026",
+    format: "Brand-scripted UGC · five TikToks",
+    summary:
+      "Presenter-led festival promotion for international audiences. Archie filmed direct-to-camera content from brand-supplied scripts, with editing handled by the Beach, Please! creative team and the finished videos published on his own TikTok account.",
+    logoAlt: "Beach, Please! wordmark",
+    tone: "blue",
+    brandUrl: "https://beach-please.ro/",
+    links: BEACH_PLEASE_LINKS,
+  },
 
 ];
 
@@ -393,6 +414,13 @@ export const PARTNERSHIP_ROSTER: PartnershipExperience[] = [
         analytics: { views: "16.6K", likes: "1,048" },
       },
     ],
+  },
+  {
+    brand: "Beach, Please!",
+    detail: "International festival promotion · five presenter-led TikTok videos · brand-supplied scripts and brand-side editing; filmed and published by Archie.",
+    period: "2026",
+    brandUrl: "https://beach-please.ro/",
+    links: BEACH_PLEASE_LINKS,
   },
   {
     brand: "Nike",

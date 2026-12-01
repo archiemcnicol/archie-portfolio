@@ -147,7 +147,7 @@ export default function CreatorPage() {
         <div className="wrap">
           <div className="brand-section-heading">
             <div className="section-title">Selected creative work</div>
-            <p>One representative video per campaign, ordered by its recorded TikTok views (with likes breaking ties). Every campaign's additional posts remain in the work archive.</p>
+            <p>One representative video per campaign, with recorded TikTok performance where available. Every campaign's additional posts remain in the work archive.</p>
           </div>
 
           <div className="brand-campaigns">
@@ -172,14 +172,28 @@ export default function CreatorPage() {
                   <div className={styles.media}>
                     <div className={styles.covers}>
                       {coverLinks.length === 0 ? (
-                        <div
-                          aria-hidden="true"
-                          className={`${styles.cover} ${styles.coverStatic} ${styles.coverFallback}`}
-                        >
-                          <strong className={styles.coverFallbackBrand}>{campaign.brand}</strong>
-                          <span className={styles.coverFallbackCampaign}>{campaign.campaign}</span>
-                          <small className={styles.coverFallbackType}>Confirmed gifting · No video linked</small>
-                        </div>
+                        featuredLink?.href ? (
+                          <a
+                            className={`${styles.cover} ${styles.coverFallback}`}
+                            href={featuredLink.href}
+                            rel="noreferrer"
+                            target="_blank"
+                            aria-label={`View ${campaign.brand} video on ${featuredLink.platform}`}
+                          >
+                            <strong className={styles.coverFallbackBrand}>{campaign.brand}</strong>
+                            <span className={styles.coverFallbackCampaign}>{campaign.campaign}</span>
+                            <small className={styles.coverFallbackType}>Watch on {featuredLink.platform} ↗</small>
+                          </a>
+                        ) : (
+                          <div
+                            aria-hidden="true"
+                            className={`${styles.cover} ${styles.coverStatic} ${styles.coverFallback}`}
+                          >
+                            <strong className={styles.coverFallbackBrand}>{campaign.brand}</strong>
+                            <span className={styles.coverFallbackCampaign}>{campaign.campaign}</span>
+                            <small className={styles.coverFallbackType}>No video linked</small>
+                          </div>
+                        )
                       ) : null}
                       {coverLinks.map((link) => {
                         const preview = link.href ? TIKTOK_FRAME_PREVIEWS[link.href] : undefined;
@@ -271,7 +285,7 @@ export default function CreatorPage() {
         <div className="wrap brand-roster-grid">
           <div>
             <div className="section-title">Work archive</div>
-            <p className="brand-roster-intro">Brand, agency, music, food and event work, with the most recent partnerships first. Videos within each campaign appear in posting order, oldest to newest.</p>
+            <p className="brand-roster-intro">Brand, agency, music, food and event work, with the most recent partnerships first. Videos within each campaign appear in posting order where publication dates are known.</p>
           </div>
           <div className={styles.partnershipGrid} aria-label="Brand work archive">
             {PARTNERSHIP_ROSTER.map((partnership, index) => {
