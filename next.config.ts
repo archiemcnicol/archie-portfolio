@@ -12,6 +12,12 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      { source: "/resale", destination: "https://resale.archiemcnicol.com", permanent: false },
+      { source: "/creatorops", destination: "https://creatorops.archiemcnicol.com", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {
