@@ -143,7 +143,8 @@ export default function Home() {
         </div>
       </section>
 
-      <section className={`${styles.chapters} ${refine.chapters}`} id="selected-work">
+      <section className={`${styles.chapters} ${refine.chapters}`} id="selected-work" aria-labelledby="selected-work-heading">
+        <h2 id="selected-work-heading" style={{ position: "absolute", width: 1, height: 1, padding: 0, margin: -1, overflow: "hidden", clipPath: "inset(50%)", whiteSpace: "nowrap", border: 0 }}>Selected work</h2>
         <div className={styles.sectionWrap}>
           <div className={`${styles.chapterGrid} ${refine.chapterGrid}`}>
             <Link className={`${styles.chapter} ${refine.chapterEditorialDark} ${refine.compactChapter}`} href="/professional">
